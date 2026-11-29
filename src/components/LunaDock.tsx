@@ -66,7 +66,7 @@ export const LunaDock: React.FC<LunaDockProps> = ({
   const toggleListening = () => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      alert('Speech recognition is not supported in this browser. You can type your update directly.');
+      setAnswerResponse('Speech recognition is not supported in this browser. You can type your update directly.');
       return;
     }
 
@@ -201,24 +201,24 @@ export const LunaDock: React.FC<LunaDockProps> = ({
 
         {/* Q&A Answer Bubble */}
         {answerResponse && (
-          <div className="mb-3 bg-white border border-slate-200 rounded-2xl p-5 shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-300">
+          <div className="mb-3 bg-white dark:bg-[#111215] border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-300">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-black shrink-0 mt-0.5">
+                <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-black dark:text-white shrink-0 mt-0.5">
                   <Bot className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                     Luna Intelligence Answer
                   </span>
-                  <p className="text-sm text-[#0A0A0A] font-normal leading-relaxed mt-1 whitespace-pre-line">
+                  <p className="text-sm text-[#0A0A0A] dark:text-zinc-100 font-normal leading-relaxed mt-1 whitespace-pre-line">
                     {answerResponse}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setAnswerResponse(null)}
-                className="text-slate-400 hover:text-black text-xs p-1"
+                className="text-slate-400 dark:text-zinc-500 hover:text-black dark:hover:text-white text-xs p-1 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -228,31 +228,31 @@ export const LunaDock: React.FC<LunaDockProps> = ({
 
         {/* Recent Update Feedback Toast */}
         {recentRecord && !pendingConfirmation && !answerResponse && (
-          <div className="mb-2 bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-2xl px-4 py-3 flex items-center justify-between text-xs text-slate-800 shadow-sm animate-in fade-in slide-in-from-bottom-2">
+          <div className="mb-2 bg-white/95 dark:bg-[#111215]/95 backdrop-blur-md border border-slate-200/80 dark:border-zinc-800 rounded-2xl px-4 py-3 flex items-center justify-between text-xs text-slate-800 dark:text-zinc-200 shadow-sm animate-in fade-in slide-in-from-bottom-2">
             <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-slate-900 shrink-0" />
-              <span className="font-semibold text-black">
+              <CheckCircle2 className="w-4 h-4 text-slate-900 dark:text-emerald-400 shrink-0" />
+              <span className="font-semibold text-black dark:text-white">
                 {recentRecord.project_name}:
               </span>
-              <span className="text-slate-600 line-clamp-1">{recentRecord.ai_summary}</span>
+              <span className="text-slate-600 dark:text-zinc-300 line-clamp-1">{recentRecord.ai_summary}</span>
             </div>
-            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider shrink-0 ml-3">Audit Log Saved</span>
+            <span className="text-[10px] text-slate-400 dark:text-zinc-500 font-bold uppercase tracking-wider shrink-0 ml-3">Audit Log Saved</span>
           </div>
         )}
 
         {/* Main Dock Container */}
-        <div className="relative bg-white border border-slate-200/90 rounded-2xl shadow-xl p-4 sm:p-5 transition-all">
+        <div className="relative bg-white dark:bg-[#111215] border border-slate-200/90 dark:border-zinc-800 rounded-2xl shadow-xl p-4 sm:p-5 transition-all">
           {/* Top Bar inside dock: Mode switcher & Quick Prompt Chips */}
           <div className="flex items-center justify-between gap-3 mb-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex items-center bg-slate-100 p-0.5 rounded-xl text-xs font-medium">
+              <div className="flex items-center bg-slate-100 dark:bg-zinc-900 dark:border dark:border-zinc-800 p-0.5 rounded-xl text-xs font-medium">
                 <button
                   type="button"
                   onClick={() => setMode('update')}
                   className={`px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
                     mode === 'update'
-                      ? 'bg-black text-white font-semibold shadow-xs'
-                      : 'text-slate-500 hover:text-black'
+                      ? 'bg-black dark:bg-white text-white dark:text-zinc-950 font-semibold shadow-xs'
+                      : 'text-slate-500 dark:text-zinc-400 hover:text-black dark:hover:text-white'
                   }`}
                 >
                   ⚡ Send Update
@@ -262,15 +262,15 @@ export const LunaDock: React.FC<LunaDockProps> = ({
                   onClick={() => setMode('ask')}
                   className={`px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
                     mode === 'ask'
-                      ? 'bg-black text-white font-semibold shadow-xs'
-                      : 'text-slate-500 hover:text-black'
+                      ? 'bg-black dark:bg-white text-white dark:text-zinc-950 font-semibold shadow-xs'
+                      : 'text-slate-500 dark:text-zinc-400 hover:text-black dark:hover:text-white'
                   }`}
                 >
                   💬 Ask Luna
                 </button>
               </div>
 
-              <span className="hidden sm:inline-block text-xs text-slate-400 font-medium">
+              <span className="hidden sm:inline-block text-xs text-slate-400 dark:text-zinc-400 font-medium">
                 {mode === 'update'
                   ? 'Describe progress, valuation deltas, or milestones'
                   : 'Ask portfolio questions'}
@@ -281,7 +281,7 @@ export const LunaDock: React.FC<LunaDockProps> = ({
             <button
               type="button"
               onClick={() => setIsExpanded(!isExpanded)}
-              className="text-slate-400 hover:text-black text-xs flex items-center gap-1 px-2 py-1 cursor-pointer"
+              className="text-slate-400 dark:text-zinc-400 hover:text-black dark:hover:text-white text-xs flex items-center gap-1 px-2 py-1 cursor-pointer"
             >
               <span className="hidden sm:inline text-xs font-semibold">
                 {isExpanded ? 'Hide Samples' : 'Quick Samples'}
@@ -293,7 +293,7 @@ export const LunaDock: React.FC<LunaDockProps> = ({
           {/* Quick Prompt Chips */}
           {isExpanded && (
             <div className="flex items-center gap-2 overflow-x-auto pb-2.5 mb-2.5 scrollbar-none text-xs">
-              <span className="text-slate-400 shrink-0 text-[10px] uppercase font-bold tracking-wider">
+              <span className="text-slate-400 dark:text-zinc-500 shrink-0 text-[10px] uppercase font-bold tracking-wider">
                 Try:
               </span>
               {samplePrompts.map((s, idx) => (
@@ -305,7 +305,7 @@ export const LunaDock: React.FC<LunaDockProps> = ({
                     setMode('update');
                     if (inputRef.current) inputRef.current.focus();
                   }}
-                  className="shrink-0 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-black hover:text-white text-slate-600 transition-all cursor-pointer font-medium text-xs"
+                  className="shrink-0 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-900 dark:border dark:border-zinc-800 hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-zinc-950 text-slate-600 dark:text-zinc-300 transition-all cursor-pointer font-medium text-xs"
                 >
                   {s.label}
                 </button>
@@ -316,8 +316,8 @@ export const LunaDock: React.FC<LunaDockProps> = ({
           {/* Natural Language Input Form */}
           <form onSubmit={handleSubmit} className="flex items-center gap-2.5">
             <div className="relative flex-1">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center text-slate-400">
-                <Sparkles className={`w-4 h-4 ${isProcessing ? 'animate-spin text-black' : ''}`} />
+              <div className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center text-slate-400 dark:text-zinc-500">
+                <Sparkles className={`w-4 h-4 ${isProcessing ? 'animate-spin text-black dark:text-white' : ''}`} />
               </div>
 
               <input
@@ -332,7 +332,7 @@ export const LunaDock: React.FC<LunaDockProps> = ({
                       : 'Tell Luna what changed... (e.g. Project Name is now 80% complete, value ₹12L)'
                     : 'Ask Luna anything about your portfolio...'
                 }
-                className="w-full bg-slate-50/70 border border-slate-200 focus:bg-white focus:border-black focus:ring-1 focus:ring-black rounded-2xl pl-11 pr-14 py-3.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none transition-all shadow-xs"
+                className="w-full bg-slate-50/70 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 focus:bg-white dark:focus:bg-zinc-950 focus:border-black dark:focus:border-zinc-400 focus:ring-1 focus:ring-black dark:focus:ring-zinc-400 rounded-2xl pl-11 pr-14 py-3.5 text-xs sm:text-sm text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none transition-all shadow-xs"
                 disabled={isProcessing}
               />
 
@@ -342,12 +342,12 @@ export const LunaDock: React.FC<LunaDockProps> = ({
                 onClick={toggleListening}
                 className={`absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-xl text-xs transition-colors cursor-pointer ${
                   isListening
-                    ? 'bg-rose-50 text-rose-700 animate-pulse border border-rose-200'
-                    : 'text-slate-400 hover:text-black hover:bg-slate-100'
+                    ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 animate-pulse border border-rose-200 dark:border-rose-800'
+                    : 'text-slate-400 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800'
                 }`}
                 title={isListening ? 'Listening... Speak now' : 'Voice Input'}
               >
-                {isListening ? <Mic className="w-4 h-4 text-rose-600" /> : <Mic className="w-4 h-4" />}
+                {isListening ? <Mic className="w-4 h-4 text-rose-600 dark:text-rose-400" /> : <Mic className="w-4 h-4" />}
               </button>
             </div>
 
@@ -355,7 +355,7 @@ export const LunaDock: React.FC<LunaDockProps> = ({
             <button
               type="submit"
               disabled={!inputMessage.trim() || isProcessing}
-              className="flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-black hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold shadow-xs transition-all cursor-pointer shrink-0"
+              className="flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-black dark:bg-white hover:bg-slate-800 dark:hover:bg-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed text-white dark:text-zinc-950 text-xs sm:text-sm font-bold shadow-xs transition-all cursor-pointer shrink-0"
             >
               {isProcessing ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />

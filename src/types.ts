@@ -90,6 +90,11 @@ export interface ProjectUpdateRecord {
   user_confirmed?: boolean;
 }
 
+export interface TeamMember {
+  name: string;
+  role: string;
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -117,6 +122,7 @@ export interface Project {
   target_completion_date: string;
   start_date: string;
   owner: string;
+  team?: TeamMember[];
   icon: string;
   color: string;
   tags: string[];
@@ -209,6 +215,7 @@ export interface ClientSharePayload {
     target_completion_date: string;
     last_updated: string;
     owner: string;
+    team?: TeamMember[];
     architecture?: string;
     tech_stack?: string[];
     milestones: ClientShareMilestone[];

@@ -44,40 +44,40 @@ export function getHealthBadgeColor(score: number): {
 } {
   if (score >= 85) {
     return {
-      bg: 'bg-emerald-50',
-      text: 'text-emerald-700',
-      border: 'border-emerald-200/60',
+      bg: 'bg-emerald-50 dark:bg-emerald-950/60',
+      text: 'text-emerald-700 dark:text-emerald-300',
+      border: 'border-emerald-200/60 dark:border-emerald-800/60',
       label: 'Excellent',
     };
   }
   if (score >= 75) {
     return {
-      bg: 'bg-zinc-100',
-      text: 'text-zinc-800',
-      border: 'border-zinc-200/60',
+      bg: 'bg-zinc-100 dark:bg-zinc-800',
+      text: 'text-zinc-800 dark:text-zinc-200',
+      border: 'border-zinc-200/60 dark:border-zinc-700',
       label: 'Healthy',
     };
   }
   if (score >= 60) {
     return {
-      bg: 'bg-amber-50',
-      text: 'text-amber-800',
-      border: 'border-amber-200/60',
+      bg: 'bg-amber-50 dark:bg-amber-950/60',
+      text: 'text-amber-800 dark:text-amber-300',
+      border: 'border-amber-200/60 dark:border-amber-800/60',
       label: 'Attention',
     };
   }
   if (score >= 40) {
     return {
-      bg: 'bg-orange-50',
-      text: 'text-orange-800',
-      border: 'border-orange-200/60',
+      bg: 'bg-orange-50 dark:bg-orange-950/60',
+      text: 'text-orange-800 dark:text-orange-300',
+      border: 'border-orange-200/60 dark:border-orange-800/60',
       label: 'At Risk',
     };
   }
   return {
-    bg: 'bg-rose-50',
-    text: 'text-rose-700',
-    border: 'border-rose-200/60',
+    bg: 'bg-rose-50 dark:bg-rose-950/60',
+    text: 'text-rose-700 dark:text-rose-300',
+    border: 'border-rose-200/60 dark:border-rose-800/60',
     label: 'Critical',
   };
 }
@@ -89,11 +89,11 @@ export function getStageColor(stage: string): string {
     case 'Production':
     case 'Delivered':
     case 'Completed':
-      return 'bg-zinc-900 text-white border-zinc-900';
+      return 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:border-zinc-100';
     case 'Scaling':
-      return 'bg-zinc-100 text-zinc-900 border-zinc-200/60 font-semibold';
+      return 'bg-zinc-100 text-zinc-900 border-zinc-200/60 dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-700 font-semibold';
     default:
-      return 'bg-zinc-100 text-zinc-700 border-zinc-200/60';
+      return 'bg-zinc-100 text-zinc-700 border-zinc-200/60 dark:bg-zinc-800/80 dark:text-zinc-300 dark:border-zinc-700';
   }
 }
 

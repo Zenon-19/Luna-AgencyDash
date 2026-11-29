@@ -74,6 +74,7 @@ export function buildClientSharePayload(
       target_completion_date: project.target_completion_date,
       last_updated: project.last_updated,
       owner: project.owner,
+      ...(project.team && project.team.length > 0 ? { team: project.team } : {}),
       ...(includeArchitecture && project.architecture ? { architecture: project.architecture } : {}),
       ...(includeArchitecture && project.tech_stack && project.tech_stack.length > 0
         ? { tech_stack: project.tech_stack }
@@ -164,7 +165,11 @@ export function generateClientMarkdownSummary(
   let md = `# ${project.name} — Client Progress Report\n\n`;
   md += `**Status:** ${project.stage} (${project.progress_percentage}% Complete)\n`;
   md += `**Timeline:** ${project.start_date} → ${project.target_completion_date}\n`;
-  md += `**Lead:** ${project.owner}\n\n`;
+  md += `**Lead:** ${project.owner}\n`;
+  if (project.team && project.team.length > 0) {
+    md += `**Assigned Team:** ${project.team.map((m) => `${m.name} (${m.role})`).join(', ')}\n`;
+  }
+  md += `\n`;
 
   if (client_note) {
     md += `> ${client_note}\n\n`;

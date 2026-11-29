@@ -1,13 +1,22 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   body {
     background-color: #FAFAFA;
     color: #0A0A0A;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  html.dark body {
+    background-color: #09090B;
+    color: #FAFAFA;
   }
   * {
     border-color: rgba(0, 0, 0, 0.08);
+  }
+  html.dark * {
+    border-color: rgba(255, 255, 255, 0.1);
   }
 }
 
@@ -25,6 +34,12 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(0, 0, 0, 0.22);
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
 }
 
 .mono-num {

@@ -1,8 +1,25 @@
+# Dependencies
 node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local runtime data
+.data/
+
+# Build & test outputs
 build/
 dist/
 coverage/
-.DS_Store
+
+# Logs
 *.log
-.env*
-!.env.example
+npm-debug.log*
+
+# OS & Editor folders
+.DS_Store
+.vscode/
+.idea/
+.aistudio/

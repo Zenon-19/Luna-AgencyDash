@@ -12,13 +12,16 @@ import {
   ArrowUp,
   ArrowUpDown,
   Share2,
-  MessageSquare
+  MessageSquare,
+  Archive,
+  ArchiveRestore
 } from 'lucide-react';
 import { Project, ProjectSnapshot, ProjectSortOption } from '../types';
 import { ProjectCard } from './ProjectCard';
 import { formatCurrency, getHealthBadgeColor, getStageColor } from '../utils/formatters';
 import { checkProjectStagnation } from '../utils/alerts';
 import { monitorProjectBudget } from '../utils/budget';
+import { getAssignedTeam } from '../utils/team';
 import { HighlightedText } from './HighlightedText';
 
 interface ProjectGridProps {
@@ -34,6 +37,7 @@ interface ProjectGridProps {
   onSelectProject: (project: Project) => void;
   onQuickUpdate: (projectName: string) => void;
   onShareProject?: (project: Project) => void;
+  onToggleArchive?: (project: Project) => void;
   onOpenNewProject: () => void;
 }
 
@@ -50,27 +54,28 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
   onSelectProject,
   onQuickUpdate,
   onShareProject,
+  onToggleArchive,
   onOpenNewProject,
 }) => {
   if (projects.length === 0) {
     return (
-      <div className="bg-white border border-slate-100 rounded-2xl p-12 text-center my-6 shadow-xs">
-        <div className="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 mx-auto mb-4">
+      <div className="bg-white dark:bg-[#111215] border border-slate-100 dark:border-zinc-800 rounded-2xl p-12 text-center my-6 shadow-xs">
+        <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-slate-700 dark:text-zinc-200 mx-auto mb-4">
           <Sparkles className="w-6 h-6" />
         </div>
-        <h3 className="text-base font-semibold text-[#0A0A0A] mb-1">
+        <h3 className="text-base font-semibold text-[#0A0A0A] dark:text-zinc-50 mb-1">
           {searchQuery.trim()
             ? `No projects matching "${searchQuery}"`
             : 'No matching projects found'}
         </h3>
-        <p className="text-xs text-slate-500 max-w-sm mx-auto mb-5">
+        <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mx-auto mb-5">
           {searchQuery.trim()
             ? 'Check your search query spelling or try filtering by another category.'
             : 'Try clearing your search query, or tell Luna to create a new project with natural language.'}
         </p>
         <button
           onClick={onOpenNewProject}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-black hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-black dark:bg-white hover:bg-slate-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-semibold shadow-xs transition-all cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Add New Project</span>
@@ -95,6 +100,7 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
             onClick={() => onSelectProject(project)}
             onQuickUpdate={onQuickUpdate}
             onShare={onShareProject}
+            onToggleArchive={onToggleArchive}
           />
         ))}
       </div>
@@ -104,17 +110,17 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
   // 2. Table / Ledger Mode
   if (viewMode === 'table') {
     return (
-      <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden mb-10 shadow-sm">
+      <div className="bg-white dark:bg-[#111215] border border-slate-100 dark:border-zinc-800 rounded-2xl overflow-hidden mb-10 shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-600">
-            <thead className="bg-slate-50/70 text-[10px] uppercase tracking-widest text-slate-400 font-bold border-b border-slate-100">
+          <table className="w-full text-left text-xs text-slate-600 dark:text-zinc-300">
+            <thead className="bg-slate-50/70 dark:bg-zinc-900/90 text-[10px] uppercase tracking-widest text-slate-400 dark:text-zinc-500 font-bold border-b border-slate-100 dark:border-zinc-800">
               <tr>
                 <th className="py-4 px-6">Project Name</th>
                 <th className="py-4 px-6">Category</th>
                 <th className="py-4 px-6">Stage</th>
                 <th className="py-4 px-6">Progress</th>
                 <th 
-                  className={`py-4 px-6 ${onSortChange ? 'cursor-pointer hover:text-black transition-colors select-none' : ''}`}
+                  className={`py-4 px-6 ${onSortChange ? 'cursor-pointer hover:text-black dark:hover:text-white transition-colors select-none' : ''}`}
                   onClick={() => {
                     if (onSortChange) {
                       onSortChange(sortBy === 'value_desc' ? 'value_asc' : 'value_desc');
@@ -124,14 +130,14 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
                 >
                   <div className="flex items-center gap-1.5">
                     <span>Project Value</span>
-                    {sortBy === 'value_desc' && <ArrowDown className="w-3 h-3 text-black" />}
-                    {sortBy === 'value_asc' && <ArrowUp className="w-3 h-3 text-black" />}
+                    {sortBy === 'value_desc' && <ArrowDown className="w-3 h-3 text-black dark:text-white" />}
+                    {sortBy === 'value_asc' && <ArrowUp className="w-3 h-3 text-black dark:text-white" />}
                   </div>
                 </th>
                 <th className="py-4 px-6">Cost / Budget</th>
                 <th className="py-4 px-6">Performance</th>
                 <th 
-                  className={`py-4 px-6 ${onSortChange ? 'cursor-pointer hover:text-black transition-colors select-none' : ''}`}
+                  className={`py-4 px-6 ${onSortChange ? 'cursor-pointer hover:text-black dark:hover:text-white transition-colors select-none' : ''}`}
                   onClick={() => {
                     if (onSortChange) {
                       onSortChange(sortBy === 'health_desc' ? 'health_asc' : 'health_desc');
@@ -141,14 +147,14 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
                 >
                   <div className="flex items-center gap-1.5">
                     <span>Health</span>
-                    {sortBy === 'health_desc' && <ArrowDown className="w-3 h-3 text-black" />}
-                    {sortBy === 'health_asc' && <ArrowUp className="w-3 h-3 text-black" />}
+                    {sortBy === 'health_desc' && <ArrowDown className="w-3 h-3 text-black dark:text-white" />}
+                    {sortBy === 'health_asc' && <ArrowUp className="w-3 h-3 text-black dark:text-white" />}
                   </div>
                 </th>
                 <th className="py-4 px-6 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
               {projects.map((p) => {
                 const health = getHealthBadgeColor(p.health_score);
                 const stagnation = checkProjectStagnation(p, snapshots);
@@ -157,15 +163,15 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
                   <tr
                     key={p.id}
                     onClick={() => onSelectProject(p)}
-                    className={`hover:bg-slate-50/60 cursor-pointer transition-colors ${
+                    className={`hover:bg-slate-50/60 dark:hover:bg-zinc-900/60 cursor-pointer transition-colors ${
                       budget.isOverBudget
-                        ? 'bg-rose-50/20'
+                        ? 'bg-rose-50/20 dark:bg-rose-950/15'
                         : budget.exceedsThreshold
-                        ? 'bg-amber-50/15'
+                        ? 'bg-amber-50/15 dark:bg-amber-950/15'
                         : ''
                     }`}
                   >
-                    <td className="py-4 px-6 font-semibold text-[#0A0A0A]">
+                    <td className="py-4 px-6 font-semibold text-[#0A0A0A] dark:text-zinc-100">
                       <div className="flex items-center gap-3 flex-wrap">
                         <div
                           className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -176,7 +182,7 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
                         </span>
                         {stagnation.isStagnant && (
                           <span
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200/80 text-amber-800 text-[10px] font-semibold"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-[10px] font-semibold"
                             title={stagnation.reason}
                           >
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
@@ -187,14 +193,14 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
                           <span
                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-semibold ${
                               budget.isOverBudget
-                                ? 'bg-rose-50 border-rose-200/90 text-rose-800'
-                                : 'bg-amber-50 border-amber-200/80 text-amber-800'
+                                ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-200/90 dark:border-rose-800/60 text-rose-800 dark:text-rose-300'
+                                : 'bg-amber-50 dark:bg-amber-950/60 border-amber-200/80 dark:border-amber-800/60 text-amber-800 dark:text-amber-300'
                             }`}
                             title={budget.reason}
                           >
                             <AlertTriangle
                               className={`w-2.5 h-2.5 ${
-                                budget.isOverBudget ? 'text-rose-600' : 'text-amber-600'
+                                budget.isOverBudget ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400'
                               }`}
                             />
                             <span>
@@ -205,37 +211,48 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
                           </span>
                         )}
                         {(unreadCommentsByProject[p.id] || 0) > 0 && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0A0A0A] mono-num">
-                            <MessageSquare className="w-3 h-3 text-slate-500" />
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0A0A0A] dark:text-zinc-100 mono-num">
+                            <MessageSquare className="w-3 h-3 text-slate-500 dark:text-zinc-400" />
                             <span>{unreadCommentsByProject[p.id]} new</span>
                           </span>
                         )}
                       </div>
+                      <div className="text-[11px] font-normal text-slate-400 dark:text-zinc-400 mt-1 pl-5.5 truncate max-w-xs">
+                        {(() => {
+                          const assigned = getAssignedTeam(p);
+                          return (
+                            <>
+                              <HighlightedText text={p.owner} highlight={searchQuery} />
+                              {assigned.length > 1 ? ` · ${assigned.length} team` : ''}
+                            </>
+                          );
+                        })()}
+                      </div>
                     </td>
-                    <td className="py-4 px-6 text-slate-400">
+                    <td className="py-4 px-6 text-slate-400 dark:text-zinc-400">
                       <HighlightedText text={p.category} highlight={searchQuery} />
                     </td>
                     <td className="py-4 px-6">
-                      <span className="text-xs text-slate-700 font-medium">
+                      <span className="text-xs text-slate-700 dark:text-zinc-200 font-medium">
                         <HighlightedText text={p.stage} highlight={searchQuery} />
                       </span>
                     </td>
                     <td className="py-4 px-6">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-20 bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                        <div className="w-20 bg-slate-100 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden">
                           <div
                             className={`h-1.5 rounded-full ${
-                              stagnation.isStagnant ? 'bg-amber-600' : 'bg-black'
+                              stagnation.isStagnant ? 'bg-amber-600 dark:bg-amber-400' : 'bg-black dark:bg-white'
                             }`}
                             style={{ width: `${p.progress_percentage}%` }}
                           />
                         </div>
-                        <span className="mono-num text-slate-900 text-xs font-semibold">
+                        <span className="mono-num text-slate-900 dark:text-zinc-100 text-xs font-semibold">
                           {p.progress_percentage}%
                         </span>
                         {stagnation.isStagnant && (
                           <span
-                            className="text-[10px] text-amber-700 font-bold"
+                            className="text-[10px] text-amber-700 dark:text-amber-300 font-bold"
                             title={stagnation.reason}
                           >
                             · {stagnation.stagnantDays}d frozen
@@ -243,40 +260,40 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
                         )}
                       </div>
                     </td>
-                    <td className="py-4 px-6 mono-num font-semibold text-sm text-[#0A0A0A]">
+                    <td className="py-4 px-6 mono-num font-semibold text-sm text-[#0A0A0A] dark:text-zinc-100">
                       {formatCurrency(p.project_value, currency)}
                     </td>
                     <td className="py-4 px-6">
                       <div className="flex flex-col gap-1 min-w-[110px]" title={budget.reason}>
                         <div className="flex items-center justify-between gap-2 text-xs mono-num">
-                          <span className="text-slate-700 font-medium">
+                          <span className="text-slate-700 dark:text-zinc-200 font-medium">
                             {formatCurrency(p.cost_to_date, currency)}
                           </span>
                           <span
                             className={`font-bold ${
                               budget.isOverBudget
-                                ? 'text-rose-700'
+                                ? 'text-rose-700 dark:text-rose-300'
                                 : budget.exceedsThreshold
-                                ? 'text-amber-700'
-                                : 'text-slate-500'
+                                ? 'text-amber-700 dark:text-amber-300'
+                                : 'text-slate-500 dark:text-zinc-400'
                             }`}
                           >
                             {budget.utilizationPercentage}%
                           </span>
                         </div>
-                        <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden relative">
+                        <div className="w-full bg-slate-100 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden relative">
                           <div
                             className={`h-1.5 rounded-full ${
                               budget.isOverBudget
-                                ? 'bg-rose-600'
+                                ? 'bg-rose-600 dark:bg-rose-400'
                                 : budget.exceedsThreshold
-                                ? 'bg-amber-500'
-                                : 'bg-slate-600'
+                                ? 'bg-amber-500 dark:bg-amber-400'
+                                : 'bg-slate-600 dark:bg-zinc-300'
                             }`}
                             style={{ width: `${Math.min(100, budget.utilizationPercentage)}%` }}
                           />
                           <div
-                            className="absolute top-0 bottom-0 w-px bg-slate-400/70"
+                            className="absolute top-0 bottom-0 w-px bg-slate-400/70 dark:bg-zinc-500"
                             style={{ left: '80%' }}
                           />
                         </div>
@@ -284,29 +301,49 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
                     </td>
                     <td className="py-4 px-6">
                       {stagnation.isStagnant ? (
-                        <span className="text-amber-700 font-bold mono-num text-xs">
+                        <span className="text-amber-700 dark:text-amber-300 font-bold mono-num text-xs">
                           → {p.performance_score}/100
                         </span>
                       ) : (
-                        <span className="text-emerald-600 font-bold mono-num text-xs">
+                        <span className="text-emerald-600 dark:text-emerald-400 font-bold mono-num text-xs">
                           ↑ {p.performance_score}/100
                         </span>
                       )}
                     </td>
                     <td className="py-4 px-6">
-                      <span className="text-xs font-semibold text-[#0A0A0A] mono-num">
-                        {p.health_score} <span className="text-slate-400 font-normal">({health.label})</span>
+                      <span className="text-xs font-semibold text-[#0A0A0A] dark:text-zinc-100 mono-num">
+                        {p.health_score} <span className="text-slate-400 dark:text-zinc-400 font-normal">({health.label})</span>
                       </span>
                     </td>
                     <td className="py-4 px-6 text-right">
                       <div className="inline-flex items-center gap-1.5">
+                        {onToggleArchive && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onToggleArchive(p);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 hover:border-black dark:hover:border-zinc-400 text-slate-600 dark:text-zinc-300 hover:text-black dark:hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
+                            aria-label={p.status === 'archived' ? 'Restore from archive (Toggle Archive)' : 'Toggle Archive'}
+                            title={p.status === 'archived' ? 'Restore project from archive' : 'Move project to archive'}
+                          >
+                            {p.status === 'archived' ? (
+                              <ArchiveRestore className="w-3 h-3" />
+                            ) : (
+                              <Archive className="w-3 h-3" />
+                            )}
+                            <span>{p.status === 'archived' ? 'Unarchive' : 'Archive'}</span>
+                          </button>
+                        )}
                         {onShareProject && (
                           <button
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               onShareProject(p);
                             }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-black text-slate-600 hover:text-black text-xs font-semibold transition-all cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 hover:border-black dark:hover:border-zinc-400 text-slate-600 dark:text-zinc-300 hover:text-black dark:hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
                             title="Share client progress link"
                           >
                             <Share2 className="w-3 h-3" />
@@ -314,11 +351,12 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
                           </button>
                         )}
                         <button
+                          type="button"
                           onClick={(e) => {
                             e.stopPropagation();
                             onQuickUpdate(p.name);
                           }}
-                          className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-black hover:text-white text-slate-700 text-xs font-semibold transition-all cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-zinc-950 text-slate-700 dark:text-zinc-200 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
                         >
                           Update
                         </button>
@@ -343,38 +381,38 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
         return (
           <div
             key={project.id}
-            className={`bg-white border rounded-2xl p-6 transition-colors shadow-sm ${
+            className={`bg-white dark:bg-[#111215] border rounded-2xl p-6 transition-colors shadow-sm ${
               budget.isOverBudget
-                ? 'border-rose-200/90 hover:border-rose-400'
+                ? 'border-rose-200/90 dark:border-rose-800/70 hover:border-rose-400 dark:hover:border-rose-500'
                 : budget.exceedsThreshold || stagnation.isStagnant
-                ? 'border-amber-200/90 hover:border-amber-400'
-                : 'border-slate-100 hover:border-black'
+                ? 'border-amber-200/90 dark:border-amber-800/70 hover:border-amber-400 dark:hover:border-amber-500'
+                : 'border-slate-100 dark:border-zinc-800 hover:border-black dark:hover:border-zinc-500'
             }`}
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-4 border-b border-slate-100">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-4 border-b border-slate-100 dark:border-zinc-800">
               <div className="flex items-center gap-3 flex-wrap">
                 <span
                   className="w-3 h-3 rounded-full"
                   style={{ backgroundColor: project.color || '#000000' }}
                 />
-                <h4 className="font-semibold text-base text-[#0A0A0A] tracking-tight">
+                <h4 className="font-semibold text-base text-[#0A0A0A] dark:text-zinc-50 tracking-tight">
                   <HighlightedText text={project.name} highlight={searchQuery} />
                 </h4>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-400 dark:text-zinc-400">
                   (<HighlightedText text={project.category} highlight={searchQuery} />)
                 </span>
-                <span className="text-xs px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-semibold mono-num">
+                <span className="text-xs px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 font-semibold mono-num">
                   {project.progress_percentage}%
                 </span>
-                <span className="text-xs px-2.5 py-0.5 rounded-lg bg-slate-50 border border-slate-100 text-slate-600 font-medium mono-num">
+                <span className="text-xs px-2.5 py-0.5 rounded-lg bg-slate-50 dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 font-medium mono-num">
                   Cost: {formatCurrency(project.cost_to_date, currency)} / {formatCurrency(project.project_value, currency)}
                 </span>
                 {stagnation.isStagnant && (
                   <span
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-800 text-[10px] font-semibold"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-[10px] font-semibold"
                     title={stagnation.reason}
                   >
-                    <AlertTriangle className="w-3 h-3 text-amber-600" />
+                    <AlertTriangle className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                     <span>Stagnant &gt; 14d ({stagnation.stagnantDays}d)</span>
                   </span>
                 )}
@@ -382,14 +420,14 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border text-[10px] font-semibold ${
                       budget.isOverBudget
-                        ? 'bg-rose-50 border-rose-200/90 text-rose-800'
-                        : 'bg-amber-50 border-amber-200/80 text-amber-800'
+                        ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-200/90 dark:border-rose-800/60 text-rose-800 dark:text-rose-300'
+                        : 'bg-amber-50 dark:bg-amber-950/60 border-amber-200/80 dark:border-amber-800/60 text-amber-800 dark:text-amber-300'
                     }`}
                     title={budget.reason}
                   >
                     <AlertTriangle
                       className={`w-3 h-3 ${
-                        budget.isOverBudget ? 'text-rose-600' : 'text-amber-600'
+                        budget.isOverBudget ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400'
                       }`}
                     />
                     <span>
@@ -404,7 +442,7 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
                 {onShareProject && (
                   <button
                     onClick={() => onShareProject(project)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-black text-xs font-semibold text-slate-700 hover:text-black transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 hover:border-black dark:hover:border-zinc-400 text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:text-black dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Share2 className="w-3 h-3" />
                     <span>Share Client View</span>
@@ -412,7 +450,7 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
                 )}
                 <button
                   onClick={() => onSelectProject(project)}
-                  className="text-xs text-black hover:underline font-semibold cursor-pointer"
+                  className="text-xs text-black dark:text-zinc-100 hover:underline font-semibold cursor-pointer whitespace-nowrap"
                 >
                   Open Project Intelligence →
                 </button>
@@ -426,23 +464,23 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
                 key={m.id}
                 className={`p-4 rounded-xl border text-xs flex flex-col justify-between ${
                   m.completed
-                    ? 'bg-emerald-50/50 border-emerald-100 text-slate-800'
-                    : 'bg-slate-50/70 border-slate-100 text-slate-600'
+                    ? 'bg-emerald-50/50 dark:bg-emerald-950/30 border-emerald-100 dark:border-emerald-800/50 text-slate-800 dark:text-zinc-200'
+                    : 'bg-slate-50/70 dark:bg-zinc-900/70 border-slate-100 dark:border-zinc-800 text-slate-600 dark:text-zinc-300'
                 }`}
               >
                 <div className="flex items-start gap-2.5 mb-2.5">
                   <CheckCircle2
                     className={`w-4 h-4 mt-0.5 shrink-0 ${
-                      m.completed ? 'text-emerald-600' : 'text-slate-300'
+                      m.completed ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-300 dark:text-zinc-600'
                     }`}
                   />
-                  <span className={m.completed ? 'line-through text-slate-400' : 'font-medium text-[#0A0A0A]'}>
+                  <span className={m.completed ? 'line-through text-slate-400 dark:text-zinc-500' : 'font-medium text-[#0A0A0A] dark:text-zinc-100'}>
                     <HighlightedText text={m.title} highlight={searchQuery} />
                   </span>
                 </div>
-                <div className="text-[10px] text-slate-400 flex items-center justify-between mt-auto">
+                <div className="text-[10px] text-slate-400 dark:text-zinc-500 flex items-center justify-between mt-auto">
                   <span>Target: {m.target_date}</span>
-                  {m.completed && <span className="text-emerald-700 font-bold">Done</span>}
+                  {m.completed && <span className="text-emerald-700 dark:text-emerald-400 font-bold">Done</span>}
                 </div>
               </div>
             ))}

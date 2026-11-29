@@ -343,12 +343,12 @@ ${updateRecords
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="relative w-full max-w-4xl bg-white border border-slate-100 rounded-3xl shadow-xl overflow-hidden flex flex-col max-h-[90vh] text-slate-900">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 dark:bg-black/75 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="relative w-full max-w-4xl bg-white dark:bg-[#111215] border border-slate-100 dark:border-zinc-800 rounded-3xl shadow-xl overflow-hidden flex flex-col max-h-[90vh] text-slate-900 dark:text-zinc-100">
         {/* Top Header */}
-        <div className="p-7 sm:p-8 border-b border-slate-100 bg-white flex items-center justify-between">
+        <div className="p-7 sm:p-8 border-b border-slate-100 dark:border-zinc-800 bg-white dark:bg-[#111215] flex items-center justify-between">
           <div className="flex items-center gap-3.5">
-            <div className="w-9 h-9 rounded-xl bg-black flex items-center justify-center text-white shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-black dark:bg-white flex items-center justify-center text-white dark:text-zinc-950 shadow-xs">
               {reportType === 'audit_trail' ? (
                 <History className="w-4 h-4" />
               ) : (
@@ -357,23 +357,23 @@ ${updateRecords
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-[#0A0A0A] tracking-tight">
+                <h3 className="text-base font-bold text-[#0A0A0A] dark:text-zinc-50 tracking-tight">
                   {reportType === 'audit_trail'
                     ? 'Export Project Audit Trail Summary'
                     : 'Export Portfolio Intelligence Report'}
                 </h3>
-                <span className="text-xs text-slate-400 font-medium">
+                <span className="text-xs text-slate-400 dark:text-zinc-400 font-medium">
                   · Markdown & Raw Data
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-400 dark:text-zinc-400 mt-0.5">
                 Generate formatted reports and audit logs ready to copy to clipboard for Notion, GitHub, or investor updates
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-black transition-colors cursor-pointer"
+            className="p-2 rounded-xl bg-slate-100 dark:bg-zinc-900 hover:bg-slate-200 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-colors cursor-pointer"
             title="Close"
           >
             <X className="w-4 h-4" />
@@ -381,14 +381,14 @@ ${updateRecords
         </div>
 
         {/* Primary Report Type Switcher */}
-        <div className="px-7 sm:px-8 py-4 bg-white border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 bg-slate-100 p-0.5 rounded-xl">
+        <div className="px-7 sm:px-8 py-4 bg-white dark:bg-[#111215] border-b border-slate-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-zinc-900 dark:border dark:border-zinc-800 p-0.5 rounded-xl">
             <button
               onClick={() => setReportType('portfolio')}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                 reportType === 'portfolio'
-                  ? 'bg-black text-white font-semibold shadow-xs'
-                  : 'text-slate-500 hover:text-black'
+                  ? 'bg-black dark:bg-white text-white dark:text-zinc-950 font-semibold shadow-xs'
+                  : 'text-slate-500 dark:text-zinc-400 hover:text-black dark:hover:text-white'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -398,13 +398,13 @@ ${updateRecords
               onClick={() => setReportType('audit_trail')}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                 reportType === 'audit_trail'
-                  ? 'bg-black text-white font-semibold shadow-xs'
-                  : 'text-slate-500 hover:text-black'
+                  ? 'bg-black dark:bg-white text-white dark:text-zinc-950 font-semibold shadow-xs'
+                  : 'text-slate-500 dark:text-zinc-400 hover:text-black dark:hover:text-white'
               }`}
             >
               <History className="w-3.5 h-3.5" />
               <span>Project Audit Trail</span>
-              <span className="ml-1 px-1.5 py-0.2 bg-slate-200/80 text-black rounded-full text-[10px] font-semibold mono-num">
+              <span className="ml-1 px-1.5 py-0.2 bg-slate-200/80 dark:bg-zinc-700 text-black dark:text-zinc-100 rounded-full text-[10px] font-semibold mono-num">
                 {updateRecords.length}
               </span>
             </button>
@@ -416,14 +416,14 @@ ${updateRecords
               onClick={handleCopy}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                 copied
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                  : 'bg-black hover:bg-slate-800 border-black text-white shadow-xs'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                  : 'bg-black dark:bg-white hover:bg-slate-800 dark:hover:bg-zinc-200 border-black dark:border-white text-white dark:text-zinc-950 shadow-xs'
               }`}
               title="Copy formatted markdown to clipboard"
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>Copied to Clipboard!</span>
                 </>
               ) : (
@@ -436,7 +436,7 @@ ${updateRecords
 
             <button
               onClick={handleDownload}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium border border-slate-200 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-900 hover:bg-slate-200 dark:hover:bg-zinc-800 text-slate-800 dark:text-zinc-200 text-xs font-medium border border-slate-200 dark:border-zinc-700 transition-all cursor-pointer"
               title="Download file"
             >
               <Download className="w-3.5 h-3.5" />
@@ -447,15 +447,15 @@ ${updateRecords
 
         {/* Audit Trail Specific Filtering & Options Bar */}
         {reportType === 'audit_trail' && (
-          <div className="px-5 py-2.5 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="px-5 py-2.5 bg-slate-50/70 dark:bg-zinc-900/70 border-b border-slate-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-xs">
             {/* Project Filter & Search */}
             <div className="flex items-center gap-2 flex-1 min-w-[280px]">
-              <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-2.5 py-1 shadow-xs">
-                <Filter className="w-3 h-3 text-slate-400" />
+              <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-2.5 py-1 shadow-xs">
+                <Filter className="w-3 h-3 text-slate-400 dark:text-zinc-500" />
                 <select
                   value={selectedProjectId}
                   onChange={(e) => setSelectedProjectId(e.target.value)}
-                  className="text-xs bg-transparent text-[#0A0A0A] font-medium focus:outline-none cursor-pointer"
+                  className="text-xs bg-transparent text-[#0A0A0A] dark:text-zinc-100 font-medium focus:outline-none cursor-pointer"
                 >
                   <option value="all">All Projects ({updateRecords.length} records)</option>
                   {projects.map((p) => {
@@ -470,20 +470,20 @@ ${updateRecords
               </div>
 
               <div className="relative flex-1 max-w-xs">
-                <Search className="w-3 h-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search className="w-3 h-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
                 <input
                   type="text"
                   placeholder="Filter audit prompts or signals..."
                   value={searchFilter}
                   onChange={(e) => setSearchFilter(e.target.value)}
-                  className="w-full pl-7 pr-3 py-1 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-black text-slate-800 placeholder:text-slate-400"
+                  className="w-full pl-7 pr-3 py-1 text-xs bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-zinc-400 text-slate-800 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
                 />
               </div>
             </div>
 
             {/* Customization checkboxes */}
-            <div className="flex items-center gap-2 text-[11px] text-slate-600">
-              <label className="flex items-center gap-1 cursor-pointer hover:text-black">
+            <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-zinc-300">
+              <label className="flex items-center gap-1 cursor-pointer hover:text-black dark:hover:text-white">
                 <input
                   type="checkbox"
                   checked={includePrompts}
@@ -493,7 +493,7 @@ ${updateRecords
                 <span>Prompts</span>
               </label>
 
-              <label className="flex items-center gap-1 cursor-pointer hover:text-black">
+              <label className="flex items-center gap-1 cursor-pointer hover:text-black dark:hover:text-white">
                 <input
                   type="checkbox"
                   checked={includeChanges}
@@ -503,7 +503,7 @@ ${updateRecords
                 <span>Deltas</span>
               </label>
 
-              <label className="flex items-center gap-1 cursor-pointer hover:text-black">
+              <label className="flex items-center gap-1 cursor-pointer hover:text-black dark:hover:text-white">
                 <input
                   type="checkbox"
                   checked={includeSignals}
@@ -513,7 +513,7 @@ ${updateRecords
                 <span>Signals</span>
               </label>
 
-              <label className="flex items-center gap-1 cursor-pointer hover:text-black">
+              <label className="flex items-center gap-1 cursor-pointer hover:text-black dark:hover:text-white">
                 <input
                   type="checkbox"
                   checked={includeMetadata}
@@ -527,16 +527,16 @@ ${updateRecords
         )}
 
         {/* Format Selector Bar */}
-        <div className="px-5 py-2 bg-slate-50/40 border-b border-slate-100 flex items-center justify-between text-xs">
+        <div className="px-5 py-2 bg-slate-50/40 dark:bg-zinc-900/50 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between text-xs">
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-medium text-slate-400 mr-1">Output Format:</span>
-            <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg">
+            <span className="text-[11px] font-medium text-slate-400 dark:text-zinc-500 mr-1">Output Format:</span>
+            <div className="flex items-center gap-1 bg-slate-100 dark:bg-zinc-900 p-0.5 rounded-lg">
               <button
                 onClick={() => setFormat('markdown')}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs transition-all cursor-pointer ${
                   format === 'markdown'
-                    ? 'bg-white text-black font-semibold shadow-xs'
-                    : 'text-slate-500 hover:text-black'
+                    ? 'bg-white dark:bg-zinc-100 text-black dark:text-zinc-950 font-semibold shadow-xs'
+                    : 'text-slate-500 dark:text-zinc-400 hover:text-black dark:hover:text-white'
                 }`}
               >
                 <FileText className="w-3 h-3" />
@@ -546,8 +546,8 @@ ${updateRecords
                 onClick={() => setFormat('json')}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs transition-all cursor-pointer ${
                   format === 'json'
-                    ? 'bg-white text-black font-semibold shadow-xs'
-                    : 'text-slate-500 hover:text-black'
+                    ? 'bg-white dark:bg-zinc-100 text-black dark:text-zinc-950 font-semibold shadow-xs'
+                    : 'text-slate-500 dark:text-zinc-400 hover:text-black dark:hover:text-white'
                 }`}
               >
                 <Code2 className="w-3 h-3" />
@@ -556,7 +556,7 @@ ${updateRecords
             </div>
           </div>
 
-          <div className="text-[11px] mono-num text-slate-400">
+          <div className="text-[11px] mono-num text-slate-400 dark:text-zinc-500">
             {reportType === 'audit_trail'
               ? `${filteredRecords.length} of ${updateRecords.length} audit records selected`
               : `${projects.length} portfolio projects included`}
@@ -564,14 +564,14 @@ ${updateRecords
         </div>
 
         {/* Preview Code Viewport */}
-        <div className="p-6 overflow-y-auto font-mono text-xs text-slate-800 bg-slate-50/70 flex-1 whitespace-pre-wrap select-all leading-relaxed">
+        <div className="p-6 overflow-y-auto font-mono text-xs text-slate-800 dark:text-zinc-200 bg-slate-50/70 dark:bg-zinc-950 flex-1 whitespace-pre-wrap select-all leading-relaxed">
           {activeContent}
         </div>
 
         {/* Bottom Status & Help Footer */}
-        <div className="p-4 border-t border-slate-100 bg-white flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        <div className="p-4 border-t border-slate-100 dark:border-zinc-800 bg-white dark:bg-[#111215] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-zinc-400">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-black" />
+            <Sparkles className="w-3.5 h-3.5 text-black dark:text-white" />
             <span>
               {reportType === 'audit_trail'
                 ? 'Markdown is formatted for Notion tables, GitHub Issues, Jira, or email updates'
@@ -582,14 +582,14 @@ ${updateRecords
           <div className="flex items-center gap-2">
             <button
               onClick={handleCopy}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition-all cursor-pointer"
+              className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 text-xs font-semibold transition-all cursor-pointer"
             >
               <Copy className="w-3.5 h-3.5" />
               <span>{copied ? 'Copied!' : 'Copy Summary'}</span>
             </button>
             <button
               onClick={onClose}
-              className="px-4 py-1.5 rounded-xl bg-black hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer shadow-xs transition-all"
+              className="px-4 py-1.5 rounded-xl bg-black dark:bg-white hover:bg-slate-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-semibold cursor-pointer shadow-xs transition-all"
             >
               Done
             </button>

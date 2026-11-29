@@ -1,0 +1,51 @@
+name: Bug Report
+description: File a bug report to help us improve Luna
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please include enough detail to reproduce the issue.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug.
+      placeholder: Describe what you observed vs what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: How can maintainers reproduce this behavior?
+      placeholder: |
+        1. Open the workspace
+        2. Click '...'
+        3. See error
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: How are you running Luna?
+      options:
+        - npm run dev (local)
+        - npm start (production build)
+        - Docker / Docker Compose
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Node.js version, OS, and browser
+      placeholder: e.g. Node 20.18, macOS 15, Chrome 130
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console or Server Logs
+      description: Please redact any API keys or private project data before pasting.
+      render: shell

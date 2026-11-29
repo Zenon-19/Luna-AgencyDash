@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { X, Sparkles, Plus, Layers, Coins, Calendar, Tag } from 'lucide-react';
-import { Project, ProjectCategory, ProjectStage } from '../types';
+import { X, Sparkles, Plus, Layers } from 'lucide-react';
+import { Project, ProjectCategory, ProjectStage, TeamMember } from '../types';
 import { createProjectFromPrompt } from '../services/api';
 
 interface NewProjectModalProps {
@@ -34,6 +34,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
     new Date(Date.now() + 90 * 86400000).toISOString().split('T')[0]
   );
   const [owner, setOwner] = useState('');
+  const [teamInput, setTeamInput] = useState('');
   const [tags, setTags] = useState('');
 
   if (!isOpen) return null;
@@ -65,6 +66,24 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
     const cost = Math.max(0, Number(costToDate) || 0);
     const prog = Math.min(100, Math.max(0, Number(progress) || 0));
 
+    const leadName = owner.trim() || 'Project Lead';
+    const parsedTeam: TeamMember[] = [{ name: leadName, role: 'Project Lead' }];
+    teamInput
+      .split(',')
+      .map((entry) => entry.trim())
+      .filter(Boolean)
+      .forEach((entry) => {
+        const match = /^(.+?)\s*(?:\(([^)]+)\)|-\s*(.+))$/.exec(entry);
+        const memberName = (match ? match[1] : entry).trim();
+        const memberRole = (match ? match[2] || match[3] : 'Engineer').trim();
+        if (
+          memberName &&
+          !parsedTeam.some((m) => m.name.toLowerCase() === memberName.toLowerCase())
+        ) {
+          parsedTeam.push({ name: memberName, role: memberRole });
+        }
+      });
+
     onCreateProject({
       name: name.trim(),
       slug: name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
@@ -91,7 +110,8 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
       target_completion_date:
         targetDate || new Date(Date.now() + 90 * 86400000).toISOString().split('T')[0],
       start_date: new Date().toISOString().split('T')[0],
-      owner: owner.trim() || 'Project Lead',
+      owner: leadName,
+      team: parsedTeam,
       icon: 'Layers',
       color: '#0A0A0A',
       tags: tags.split(',').map((t) => t.trim()).filter(Boolean),
@@ -117,44 +137,45 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
     });
     setName('');
     setDescription('');
+    setTeamInput('');
     setTags('');
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="relative w-full max-w-xl bg-white border border-slate-100 rounded-3xl shadow-xl overflow-hidden text-slate-900">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 dark:bg-black/75 backdrop-blur-xs animate-in fade-in duration-200 overflow-y-auto">
+      <div className="relative w-full max-w-xl bg-white dark:bg-[#111215] border border-slate-100 dark:border-zinc-800 rounded-3xl shadow-xl overflow-hidden text-slate-900 dark:text-zinc-100 my-auto">
         {/* Header */}
-        <div className="p-7 sm:p-8 border-b border-slate-100 bg-white flex items-center justify-between">
+        <div className="p-7 sm:p-8 border-b border-slate-100 dark:border-zinc-800 bg-white dark:bg-[#111215] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-black flex items-center justify-center text-white">
+            <div className="w-8 h-8 rounded-xl bg-black dark:bg-white flex items-center justify-center text-white dark:text-zinc-950">
               <Plus className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#0A0A0A] tracking-tight">
+              <h3 className="text-base font-bold text-[#0A0A0A] dark:text-zinc-50 tracking-tight">
                 Add New Project to Portfolio
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-400 dark:text-zinc-400 mt-0.5">
                 Track valuation, milestones, progress & conversational audit trail
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-black transition-colors cursor-pointer"
+            className="p-2 rounded-xl bg-slate-100 dark:bg-zinc-900 hover:bg-slate-200 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Mode switcher */}
-        <div className="px-7 sm:px-8 py-3 bg-white flex items-center gap-2 border-b border-slate-100 text-xs font-semibold">
+        <div className="px-7 sm:px-8 py-3 bg-white dark:bg-[#111215] flex items-center gap-2 border-b border-slate-100 dark:border-zinc-800 text-xs font-semibold">
           <button
             onClick={() => setActiveMode('ai')}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
               activeMode === 'ai'
-                ? 'bg-black text-white shadow-xs'
-                : 'text-slate-500 hover:text-black'
+                ? 'bg-black dark:bg-white text-white dark:text-zinc-950 shadow-xs'
+                : 'text-slate-500 dark:text-zinc-400 hover:text-black dark:hover:text-white'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -164,8 +185,8 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
             onClick={() => setActiveMode('manual')}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
               activeMode === 'manual'
-                ? 'bg-black text-white shadow-xs'
-                : 'text-slate-500 hover:text-black'
+                ? 'bg-black dark:bg-white text-white dark:text-zinc-950 shadow-xs'
+                : 'text-slate-500 dark:text-zinc-400 hover:text-black dark:hover:text-white'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -178,7 +199,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
           {activeMode === 'ai' ? (
             <form onSubmit={handleAiSubmit} className="space-y-4">
               <div>
-                <label className="text-xs font-medium text-slate-600 block mb-1.5">
+                <label className="text-xs font-medium text-slate-600 dark:text-zinc-300 block mb-1.5">
                   Describe the project to Luna:
                 </label>
                 <textarea
@@ -186,7 +207,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
                   placeholder="e.g. “Add a new project called SwiftFlow in Fintech category. It is an automated cross-border payroll tool currently in Development stage at 25% progress, estimated valuation ₹7.5 lakh.”"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-black"
+                  className="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-2xl p-3.5 text-xs text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-black dark:focus:border-zinc-400"
                   disabled={isGenerating}
                 />
               </div>
@@ -195,14 +216,14 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-xl bg-slate-100 text-xs text-slate-700 hover:bg-slate-200 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs text-slate-700 dark:text-zinc-200 hover:bg-slate-200 dark:hover:bg-zinc-700 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={!aiPrompt.trim() || isGenerating}
-                  className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-black hover:bg-slate-800 text-white text-xs font-semibold shadow-xs disabled:opacity-40 cursor-pointer"
+                  className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-black dark:bg-white hover:bg-slate-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-semibold shadow-xs disabled:opacity-40 cursor-pointer"
                 >
                   <Sparkles className={`w-3.5 h-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
                   <span>{isGenerating ? 'Luna Synthesizing...' : 'Generate & Add Project'}</span>
@@ -213,23 +234,23 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
             <form onSubmit={handleManualSubmit} className="space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs text-slate-600 block mb-1 font-medium">Project Name *</label>
+                  <label className="text-xs text-slate-600 dark:text-zinc-300 block mb-1 font-medium">Project Name *</label>
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. ApexCRM"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-black"
+                    className="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-black dark:focus:border-zinc-400"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs text-slate-600 block mb-1 font-medium">Category</label>
+                  <label className="text-xs text-slate-600 dark:text-zinc-300 block mb-1 font-medium">Category</label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as ProjectCategory)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-black"
+                    className="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-black dark:focus:border-zinc-400"
                   >
                     <option value="SaaS">SaaS</option>
                     <option value="Agency / Client">Agency / Client</option>
@@ -243,23 +264,25 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
               </div>
 
               <div>
-                <label className="text-xs text-slate-600 block mb-1 font-medium">Description</label>
-                <input
-                  type="text"
+                <label className="text-xs text-slate-600 dark:text-zinc-300 block mb-1 font-medium">
+                  Project Description
+                </label>
+                <textarea
+                  rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="One sentence description of the project goal..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-black"
+                  placeholder="Describe the project scope, core integrations, and intended business impact..."
+                  className="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 leading-relaxed focus:outline-none focus:border-black dark:focus:border-zinc-400"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs text-slate-600 block mb-1 font-medium">Stage</label>
+                  <label className="text-xs text-slate-600 dark:text-zinc-300 block mb-1 font-medium">Stage</label>
                   <select
                     value={stage}
                     onChange={(e) => setStage(e.target.value as ProjectStage)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-black"
+                    className="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-black dark:focus:border-zinc-400"
                   >
                     <option value="Idea">Idea</option>
                     <option value="Design & Spec">Design & Spec</option>
@@ -272,84 +295,99 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="text-xs text-slate-600 block mb-1 font-medium">Progress %</label>
+                  <label className="text-xs text-slate-600 dark:text-zinc-300 block mb-1 font-medium">Progress %</label>
                   <input
                     type="number"
                     min="0"
                     max="100"
                     value={progress}
                     onChange={(e) => setProgress(Number(e.target.value))}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-black mono-num"
+                    className="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-black dark:focus:border-zinc-400 mono-num"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs text-slate-600 block mb-1 font-medium">Budget / Value ({currency})</label>
+                  <label className="text-xs text-slate-600 dark:text-zinc-300 block mb-1 font-medium">Budget / Value ({currency})</label>
                   <input
                     type="number"
                     min="0"
                     value={projectValue}
                     onChange={(e) => setProjectValue(Number(e.target.value))}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-black mono-num"
+                    className="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-black dark:focus:border-zinc-400 mono-num"
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-slate-600 block mb-1 font-medium">Cost to Date ({currency})</label>
+                  <label className="text-xs text-slate-600 dark:text-zinc-300 block mb-1 font-medium">Cost to Date ({currency})</label>
                   <input
                     type="number"
                     min="0"
                     value={costToDate}
                     onChange={(e) => setCostToDate(Number(e.target.value))}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-black mono-num"
+                    className="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-black dark:focus:border-zinc-400 mono-num"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs text-slate-600 block mb-1 font-medium">Target Completion</label>
-                  <input
-                    type="date"
-                    value={targetDate}
-                    onChange={(e) => setTargetDate(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-black mono-num"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs text-slate-600 block mb-1 font-medium">Owner / Lead</label>
+                  <label className="text-xs text-slate-600 dark:text-zinc-300 block mb-1 font-medium">Owner / Lead</label>
                   <input
                     type="text"
                     value={owner}
                     onChange={(e) => setOwner(e.target.value)}
-                    placeholder="e.g. Alex Rivera"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-black"
+                    placeholder="e.g. Project Lead"
+                    className="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-black dark:focus:border-zinc-400"
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-slate-600 block mb-1 font-medium">Tags (comma-separated)</label>
+                  <label className="text-xs text-slate-600 dark:text-zinc-300 block mb-1 font-medium">Target Completion</label>
                   <input
-                    type="text"
-                    value={tags}
-                    onChange={(e) => setTags(e.target.value)}
-                    placeholder="e.g. Web, Client"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-black"
+                    type="date"
+                    value={targetDate}
+                    onChange={(e) => setTargetDate(e.target.value)}
+                    className="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-black dark:focus:border-zinc-400 mono-num"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs text-slate-600 dark:text-zinc-300 block mb-1 font-medium">
+                    Assigned Team (comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={teamInput}
+                    onChange={(e) => setTeamInput(e.target.value)}
+                    placeholder="e.g. Alex (Engineering), Sam (QA)"
+                    className="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-black dark:focus:border-zinc-400"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-slate-600 dark:text-zinc-300 block mb-1 font-medium">Tags (comma-separated)</label>
+                  <input
+                    type="text"
+                    value={tags}
+                    onChange={(e) => setTags(e.target.value)}
+                    placeholder="e.g. AI, ERP, Client"
+                    className="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-black dark:focus:border-zinc-400"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-zinc-800">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-xl bg-slate-100 text-xs text-slate-700 hover:bg-slate-200 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs text-slate-700 dark:text-zinc-200 hover:bg-slate-200 dark:hover:bg-zinc-700 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-black hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer shadow-xs"
+                  className="px-5 py-2 rounded-xl bg-black dark:bg-white hover:bg-slate-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-semibold cursor-pointer shadow-xs"
                 >
                   Create Project
                 </button>

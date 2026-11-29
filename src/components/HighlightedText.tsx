@@ -15,7 +15,7 @@ export const HighlightedText: React.FC<HighlightedTextProps> = ({
   text,
   highlight = '',
   className = '',
-  highlightClassName = 'bg-amber-200/80 text-black font-bold px-0.5 rounded-xs border-b border-amber-400/80 selection:bg-amber-300',
+  highlightClassName = 'bg-amber-200/80 dark:bg-amber-400/25 text-black dark:text-amber-100 font-bold px-0.5 rounded-xs border-b border-amber-400/80 dark:border-amber-400 selection:bg-amber-300',
 }) => {
   if (!text) return null;
   const trimmed = highlight ? highlight.trim() : '';

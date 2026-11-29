@@ -94,19 +94,19 @@ export const ShareProjectModal: React.FC<ShareProjectModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-200">
-      <div className="relative w-full max-w-5xl bg-white border border-slate-200/80 rounded-3xl shadow-xl overflow-hidden flex flex-col max-h-[92vh] my-auto text-[#0A0A0A]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 dark:bg-black/75 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-200">
+      <div className="relative w-full max-w-5xl bg-white dark:bg-[#111215] border border-slate-200/80 dark:border-zinc-800 rounded-3xl shadow-xl overflow-hidden flex flex-col max-h-[92vh] my-auto text-[#0A0A0A] dark:text-zinc-100">
         {/* Modal Header */}
-        <div className="p-6 sm:p-7 border-b border-slate-100 bg-white flex items-center justify-between gap-4">
+        <div className="p-6 sm:p-7 border-b border-slate-100 dark:border-zinc-800 bg-white dark:bg-[#111215] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-black dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center shrink-0">
               <Share2 className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-lg font-semibold text-[#0A0A0A] tracking-tight truncate">
+              <h2 className="text-lg font-semibold text-[#0A0A0A] dark:text-zinc-50 tracking-tight truncate">
                 Share Progress with Client · {project.name}
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                 Client portal showing progress, milestones, timeline, results, and milestone feedback
               </p>
             </div>
@@ -115,7 +115,7 @@ export const ShareProjectModal: React.FC<ShareProjectModalProps> = ({
           <button
             onClick={onClose}
             aria-label="Close share dialog"
-            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-black transition-colors cursor-pointer shrink-0"
+            className="p-2 rounded-xl bg-slate-100 dark:bg-zinc-900 hover:bg-slate-200 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -124,10 +124,10 @@ export const ShareProjectModal: React.FC<ShareProjectModalProps> = ({
         {/* Share Controls + Embedded Preview */}
         <div className="p-6 sm:p-7 overflow-y-auto space-y-6">
           {/* Link & Privacy Controls */}
-          <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-5 space-y-4">
+          <div className="bg-slate-50/70 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
               <div className="flex-1 min-w-0">
-                <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+                <label className="text-xs font-semibold text-slate-700 dark:text-zinc-200 block mb-1.5">
                   Shareable Client Portal Link
                 </label>
                 <div className="flex items-center gap-2">
@@ -136,11 +136,11 @@ export const ShareProjectModal: React.FC<ShareProjectModalProps> = ({
                     readOnly
                     value={shareUrl}
                     onFocus={(e) => e.target.select()}
-                    className="flex-1 min-w-0 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-mono text-slate-700 focus:outline-none focus:border-black"
+                    className="flex-1 min-w-0 bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs font-mono text-slate-700 dark:text-zinc-200 focus:outline-none focus:border-black dark:focus:border-zinc-400"
                   />
                   <button
                     onClick={handleCopyLink}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-black hover:bg-slate-800 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-black dark:bg-white hover:bg-slate-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   >
                     {copiedLink ? (
                       <>
@@ -158,9 +158,9 @@ export const ShareProjectModal: React.FC<ShareProjectModalProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-200/70">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-200/70 dark:border-zinc-800">
               <div>
-                <label className="text-xs font-medium text-slate-700 block mb-1.5">
+                <label className="text-xs font-medium text-slate-700 dark:text-zinc-200 block mb-1.5">
                   Optional Client Greeting or Delivery Note
                 </label>
                 <textarea
@@ -168,48 +168,48 @@ export const ShareProjectModal: React.FC<ShareProjectModalProps> = ({
                   value={clientNote}
                   onChange={(e) => setClientNote(e.target.value)}
                   placeholder="e.g. Here is this week's milestone progress and latest deliverables for review."
-                  className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-black"
+                  className="w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-black dark:focus:border-zinc-400"
                 />
               </div>
 
               <div className="flex flex-col justify-between gap-3">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   {(project.architecture || project.tech_stack?.length) ? (
-                    <label className="inline-flex items-center gap-2 text-xs text-slate-700 font-medium cursor-pointer">
+                    <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-200 font-medium cursor-pointer">
                       <input
                         type="checkbox"
                         checked={includeArchitecture}
                         onChange={(e) => setIncludeArchitecture(e.target.checked)}
-                        className="rounded border-slate-300 text-black focus:ring-black"
+                        className="rounded border-slate-300 dark:border-zinc-600 text-black focus:ring-black"
                       />
                       <span>Include technical stack &amp; architecture overview</span>
                     </label>
                   ) : (
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-slate-500 dark:text-zinc-400">
                       Showing progress, milestones, timeline, and outcomes
                     </span>
                   )}
                 </div>
 
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
-                    <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-zinc-400">
+                    <Lock className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500 shrink-0" />
                     <span>Internal costs, budgets, and risk flags are hidden.</span>
                   </div>
 
                   <div className="flex items-center gap-2">
                     <button
                       onClick={handleCopySummary}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-black text-xs font-semibold text-slate-700 hover:text-black transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 hover:border-black dark:hover:border-zinc-400 text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:text-black dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
                     >
                       {copiedSummary ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                           <span>Copied Text</span>
                         </>
                       ) : (
                         <>
-                          <FileText className="w-3.5 h-3.5 text-slate-500" />
+                          <FileText className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
                           <span>Copy Summary</span>
                         </>
                       )}
@@ -217,9 +217,9 @@ export const ShareProjectModal: React.FC<ShareProjectModalProps> = ({
 
                     <button
                       onClick={() => onOpenFullPreview(payload)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-black text-xs font-semibold text-slate-700 hover:text-black transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 hover:border-black dark:hover:border-zinc-400 text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:text-black dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
                     >
-                      <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
+                      <ExternalLink className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
                       <span>Open Full Preview</span>
                     </button>
                   </div>
@@ -231,11 +231,11 @@ export const ShareProjectModal: React.FC<ShareProjectModalProps> = ({
           {/* Live Embedded Client Portal Preview */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                <Eye className="w-3.5 h-3.5 text-slate-500" />
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-zinc-200">
+                <Eye className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
                 <span>Live Client Portal Preview</span>
               </div>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-slate-400 dark:text-zinc-500">
                 Milestone comments enabled · Costs &amp; internal metrics excluded
               </span>
             </div>

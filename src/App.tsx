@@ -20,6 +20,10 @@ import {
   initialSnapshots,
   initialUpdateRecords,
   initialInsights,
+  demoProjects,
+  demoSnapshots,
+  demoUpdateRecords,
+  demoInsights,
   initialMCPStatus,
 } from './data/initialData';
 import {
@@ -46,7 +50,7 @@ import {
   getReadCommentIds,
 } from './utils/feedbackInbox';
 
-const DATA_VERSION = 'v7_clean_slate_client_share';
+const DATA_VERSION = 'v12_oss_clean_slate';
 
 export default function App() {
   // Local state with localStorage hydration & automatic migration to all completed projects (2026)
@@ -221,16 +225,18 @@ export default function App() {
       // Status filter
       if (selectedStatus !== 'all') {
         if (selectedStatus === 'stagnant') {
-          if (!checkProjectStagnation(p, snapshots).isStagnant) {
+          if (p.status === 'archived' || !checkProjectStagnation(p, snapshots).isStagnant) {
             return false;
           }
         } else if (selectedStatus === 'budget_warning') {
-          if (!monitorProjectBudget(p).exceedsThreshold) {
+          if (p.status === 'archived' || !monitorProjectBudget(p).exceedsThreshold) {
             return false;
           }
         } else if (p.status !== selectedStatus) {
           return false;
         }
+      } else if (p.status === 'archived') {
+        return false;
       }
       // Search query
       if (searchQuery.trim()) {
@@ -243,7 +249,22 @@ export default function App() {
         const matchTech = p.tech_stack?.some((t) => t.toLowerCase().includes(q));
         const matchArch = p.architecture?.toLowerCase().includes(q);
         const matchHowMade = p.how_made?.toLowerCase().includes(q);
-        return matchName || matchDesc || matchCategory || matchTags || matchMilestones || !!matchTech || !!matchArch || !!matchHowMade;
+        const matchOwner = p.owner.toLowerCase().includes(q);
+        const matchTeam = p.team?.some(
+          (m) => m.name.toLowerCase().includes(q) || m.role.toLowerCase().includes(q)
+        );
+        return (
+          matchName ||
+          matchDesc ||
+          matchCategory ||
+          matchTags ||
+          matchMilestones ||
+          !!matchTech ||
+          !!matchArch ||
+          !!matchHowMade ||
+          matchOwner ||
+          !!matchTeam
+        );
       }
       return true;
     });
@@ -420,7 +441,11 @@ export default function App() {
         newProj.target_completion_date ||
         new Date(Date.now() + 90 * 86400000).toISOString().split('T')[0],
       start_date: new Date().toISOString().split('T')[0],
-      owner: newProj.owner || 'Lakshya Lohani',
+      owner: newProj.owner || 'Project Lead',
+      team:
+        newProj.team && newProj.team.length > 0
+          ? newProj.team
+          : [{ name: newProj.owner || 'Project Lead', role: 'Project Lead' }],
       icon: newProj.icon || 'Layers',
       color: newProj.color || '#6366F1',
       tags: newProj.tags || ['New'],
@@ -553,6 +578,11 @@ export default function App() {
     setPrefillMessage(`${projectName} update: `);
   };
 
+  const handleToggleArchive = (project: Project) => {
+    const nextStatus = project.status === 'archived' ? 'active' : 'archived';
+    handleUpdateProject(project.id, { status: nextStatus });
+  };
+
   // Manual project editing inside ProjectDetailModal
   const handleUpdateProject = (projectId: string, updatedFields: Partial<Project>) => {
     const existing = projects.find((p) => p.id === projectId);
@@ -589,6 +619,19 @@ export default function App() {
     }
     if (updatedFields.target_completion_date && updatedFields.target_completion_date !== existing.target_completion_date) {
       changes.push({ field_name: 'target_completion_date', label: 'Target Completion', old_value: existing.target_completion_date, new_value: updatedFields.target_completion_date });
+    }
+    if (updatedFields.owner && updatedFields.owner !== existing.owner) {
+      changes.push({ field_name: 'owner', label: 'Project Lead', old_value: existing.owner, new_value: updatedFields.owner });
+    }
+    if (updatedFields.description && updatedFields.description !== existing.description) {
+      changes.push({ field_name: 'description', label: 'Description', old_value: `${existing.description.slice(0, 40)}...`, new_value: `${updatedFields.description.slice(0, 40)}...` });
+    }
+    if (updatedFields.team) {
+      const oldTeamStr = (existing.team || []).map((m) => `${m.name} (${m.role})`).join(', ') || existing.owner;
+      const newTeamStr = updatedFields.team.map((m) => `${m.name} (${m.role})`).join(', ');
+      if (oldTeamStr !== newTeamStr) {
+        changes.push({ field_name: 'team', label: 'Assigned Team', old_value: oldTeamStr, new_value: newTeamStr });
+      }
     }
 
     setProjects((prev) => prev.map((p) => (p.id === projectId ? updatedProject : p)));
@@ -694,6 +737,16 @@ export default function App() {
     clearReadCommentIds();
   };
 
+  const handleLoadDemoPortfolio = () => {
+    setProjects(demoProjects);
+    setSnapshots(demoSnapshots);
+    setUpdateRecords(demoUpdateRecords);
+    setInsights(demoInsights);
+    setSelectedCategory('All');
+    setSelectedStatus('all');
+    setSearchQuery('');
+  };
+
   // 1. Standalone Shared Client Portal View (?share=...)
   if (shareTokenState.payload) {
     return <ClientProgressView payload={shareTokenState.payload} />;
@@ -702,12 +755,12 @@ export default function App() {
   // 2. Invalid/Malformed Share Token fallback
   if (shareTokenState.invalid) {
     return (
-      <div className="min-h-screen bg-[#FAFAFA] text-[#0A0A0A] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-white border border-slate-200/80 rounded-3xl p-8 text-center shadow-xs">
-          <h1 className="text-lg font-semibold text-[#0A0A0A] mb-2">
+      <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#09090B] text-[#0A0A0A] dark:text-zinc-50 flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-white dark:bg-[#111215] border border-slate-200/80 dark:border-zinc-800 rounded-3xl p-8 text-center shadow-xs">
+          <h1 className="text-lg font-semibold text-[#0A0A0A] dark:text-zinc-50 mb-2">
             Share Link Unavailable
           </h1>
-          <p className="text-xs text-slate-500 leading-relaxed mb-6">
+          <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed mb-6">
             This client progress link appears incomplete or invalid. Request a fresh link from the project owner, or open your own workspace.
           </p>
           <button
@@ -717,7 +770,7 @@ export default function App() {
               window.history.replaceState({}, '', url.toString());
               setShareTokenState({ payload: null, invalid: false });
             }}
-            className="px-5 py-2.5 rounded-xl bg-black hover:bg-slate-800 text-white text-xs font-semibold transition-colors cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-black dark:bg-white hover:bg-slate-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-semibold transition-colors cursor-pointer"
           >
             Open Portfolio Workspace
           </button>
@@ -738,7 +791,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#0A0A0A] flex flex-col font-sans selection:bg-slate-200 selection:text-black pb-32">
+    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#09090B] text-[#0A0A0A] dark:text-zinc-50 flex flex-col font-sans selection:bg-slate-200 selection:text-black dark:selection:bg-zinc-700 dark:selection:text-white pb-32">
       {/* Header with Search, Filter & Currency Controls */}
       <Header
         searchQuery={searchQuery}
@@ -768,6 +821,7 @@ export default function App() {
           <OnboardingEmptyState
             onCreateProject={() => setIsNewProjectModalOpen(true)}
             onStartWithPrompt={(prompt) => setPrefillMessage(prompt)}
+            onLoadDemoPortfolio={handleLoadDemoPortfolio}
           />
         ) : (
           <>
@@ -799,19 +853,21 @@ export default function App() {
             {viewMode !== 'audit' && (
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
                 <div>
-                  <h2 className="text-sm font-bold uppercase tracking-widest text-slate-400">
-                    {selectedStatus === 'completed' || (projects.length > 0 && projects.every((p) => p.status === 'completed'))
+                  <h2 className="text-sm font-bold uppercase tracking-widest text-slate-400 dark:text-zinc-500">
+                    {selectedStatus === 'archived'
+                      ? 'Archived Projects'
+                      : selectedStatus === 'completed' || (projects.length > 0 && projects.every((p) => p.status === 'completed'))
                       ? 'Completed Projects'
                       : selectedCategory === 'All'
                       ? 'Active Projects'
                       : `${selectedCategory} Projects`}
                   </h2>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-slate-400 dark:text-zinc-400 mt-1">
                     {filteredProjects.length} {filteredProjects.length === 1 ? 'project' : 'projects'} tracked in real-time
                     {searchQuery.trim() ? (
                       <>
                         {' · '}Matching &ldquo;
-                        <span className="text-black font-semibold bg-amber-100 text-amber-950 px-1 py-0.2 rounded-xs">
+                        <span className="font-semibold bg-amber-100 dark:bg-amber-400/25 text-amber-950 dark:text-amber-100 px-1 py-0.2 rounded-xs">
                           {searchQuery}
                         </span>
                         &rdquo;
@@ -825,9 +881,14 @@ export default function App() {
 
                   <button
                     onClick={() => setSelectedStatus((prev) => (prev === 'archived' ? 'all' : 'archived'))}
-                    className="text-xs font-semibold text-black hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-black dark:text-zinc-100 hover:underline cursor-pointer"
                   >
-                    {selectedStatus === 'archived' ? 'View All Projects' : 'View Archive'}
+                    {selectedStatus === 'archived'
+                      ? 'View All Projects'
+                      : (() => {
+                          const archivedCount = projects.filter((p) => p.status === 'archived').length;
+                          return archivedCount > 0 ? `View Archive (${archivedCount})` : 'View Archive';
+                        })()}
                   </button>
                 </div>
               </div>
@@ -867,6 +928,7 @@ export default function App() {
                 }}
                 onQuickUpdate={handleQuickUpdate}
                 onShareProject={(p) => setShareModalProject(p)}
+                onToggleArchive={handleToggleArchive}
                 onOpenNewProject={() => setIsNewProjectModalOpen(true)}
               />
             )}
