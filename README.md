@@ -1,95 +1,189 @@
-# Luna
+<div align="center">
 
-> Local-first project tracker for freelancers and agencies, with a client portal that never exposes your financials.
+# 🌙 Luna
+
+**Local-first project tracker for freelancers and agencies, with a client portal that never exposes your financials.**
 
 [![CI](https://github.com/<GITHUB_USER>/<REPO_NAME>/actions/workflows/ci.yml/badge.svg)](https://github.com/<GITHUB_USER>/<REPO_NAME>/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](https://nodejs.org)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-blue.svg)](CONTRIBUTING.md)
 
-**Live Demo:** [<LIVE_DEMO_URL>](<LIVE_DEMO_URL>)
+[Live Demo](<DEMO_URL>) · [Report a Bug](https://github.com/<GITHUB_USER>/<REPO_NAME>/issues/new?template=bug_report.yml) · [Request a Feature](https://github.com/<GITHUB_USER>/<REPO_NAME>/issues/new?template=feature_request.yml)
 
----
+<!-- Replace with a real screenshot or GIF (put files in docs/images/) -->
+<img src="docs/images/dashboard.png" alt="Luna dashboard" width="850" />
 
-## Screenshots
-
-| Portfolio Command Center | Client-Safe Share Portal |
-| --- | --- |
-| ![Luna Portfolio Dashboard](docs/images/dashboard-overview.png) | ![Luna Client Share Portal](docs/images/client-portal.png) |
-
-> Demo walkthrough GIF placeholder: `docs/images/luna-dock-demo.gif`
+</div>
 
 ---
 
-## Quick Start
+## Why Luna?
 
-### Option 1: Docker Compose (Recommended for Self-Hosting)
+Most project tools force you to pick: either clients see too much (budgets, internal risk, margins) or you spend hours hand-writing status updates in spreadsheets and docs.
 
-```bash
-cp .env.example .env
-docker compose up -d --build
-# Open http://localhost:3000
-```
+Luna gives you one workspace with two sides:
 
-### Option 2: Local Node.js (`>= 18`)
+- **For you:** a private portfolio view with budgets, ROI, health scores, and automatic warnings.
+- **For your clients:** a clean, read-only progress page with milestones and feedback, and **zero financial data**.
 
-```bash
-cp .env.example .env
-npm ci && npm run build
-npm start
-# Open http://localhost:3000 (use `npm run dev` for development)
-```
-
----
+No account. No database. No setup. Your data stays in your browser.
 
 ## Features
 
-- **Local-First Portfolio Store**: Projects, progress snapshots, update history, theme preference, and client feedback inbox states persist in browser `localStorage` with zero external database dependency.
-- **Sanitized Client Progress Portal**: Share a project via a Base64URL `?share=...` token or exported Markdown report—budget, `cost_to_date`, `project_value`, ROI, health scores, and internal risk/stagnation flags are strictly stripped before encoding.
-- **Milestone Feedback Persistence**: Clients can approve milestones, ask questions, or leave feedback directly on shared links; comments persist on the server in `.data/milestone-comments.json` (with client cache fallback).
-- **Luna Dock Natural-Language Assistant**: Parse status updates, create projects from plain text, generate proactive portfolio insights, and query KPIs—powered optionally by Gemini (`GEMINI_API_KEY`) or 100% offline via the built-in heuristic fallback parser.
-- **Budget & Stagnation Monitors**: Automatic 80% / >100% budget utilization warnings and 14-day progress stagnation alerts.
-- **Team Velocity & Light/Dark Themes**: Weekly milestone completion trend indicator and instant high-contrast light/dark theme toggle.
+### Portfolio workspace
+- **Empty-by-default onboarding** with quickstart templates or manual project creation
+- **Four views:** Grid, Ledger/Table, Milestone Roadmap, and Audit Trail
+- **Live search** (press `/`) with match highlighting across names, descriptions, tags, and milestones
+- **Sorting** by health score, project value, or target date
 
----
+### Full project lifecycle
+- Detail modal with five tabs: **Overview, Progress & Velocity, Financials & ROI, Milestones, Audit Trail**
+- Edit everything in place: status, stage, progress, dates, value, cost, tags, tech stack, architecture notes, outcomes
+- Archive, restore, or delete (with two-step confirmation)
+- Every manual edit is recorded in the audit trail
 
-## How It Works
+### Proactive monitoring
+- **Budget alerts:** amber above 80% of project value spent, crimson above 100%
+- **Stagnation alerts:** flags projects with no progress for more than 14 days
 
-1. **Local-First Storage**: Your full portfolio state stays in the browser under `luna_*` keys (`localStorage`). New installations start clean and optionally let you load a generic sample portfolio from the onboarding empty state. See [Architecture & Storage Reference](docs/architecture.md) for the full key table.
-2. **Share Links Without Financial Leaks**: When generating a client portal link, `buildClientSharePayload` extracts only schedule, stage, progress history, public updates, architecture/tech stack (optional), and milestones into an encoded `?share=` URL. All financial and risk fields are excluded by construction.
-3. **Luna Dock + Heuristic Fallback**: Prompts sent from the command dock go to `/api/luna/*` on the Express server. When `GEMINI_API_KEY` is configured on the server, Gemini handles structured extraction; when unset or unreachable, the shared deterministic heuristic parser in `src/utils/heuristics.ts` parses percentages, currencies, and project updates seamlessly.
+### Client portal
+- **Share links** (`?share=<token>`) containing a sanitized snapshot: progress, timeline, milestones, optional tech stack, verified outcomes
+- **Strict financial isolation:** cost, project value, realized value, potential value, ROI, budget warnings, and internal risk flags are never included in the token or rendered in the client view
+- **Milestone feedback:** clients can leave *Feedback*, *Approve*, or *Question* notes
+- **Feedback inbox** with unread counters and deep links to the right milestone
+- **Preview and export:** preview the portal before sharing, or copy a Markdown progress report
 
----
+### Luna Dock (AI optional)
+Type updates in plain English, such as *"Website redesign is 70% done, spent another $400"*, and Luna updates the project.
+
+- With a `GEMINI_API_KEY`, parsing, insights, and portfolio Q&A use Google Gemini
+- **Without a key**, a deterministic local parser handles updates and insights, so the app works fully offline of any AI
+
+## Quick start
+
+### Option 1: Docker (recommended)
+
+```bash
+git clone https://github.com/<GITHUB_USER>/<REPO_NAME>.git
+cd <REPO_NAME>
+docker compose up --build
+```
+
+Open <http://localhost:3000>.
+
+### Option 2: Node.js
+
+**Requirements:** Node.js 18+ (or Bun)
+
+```bash
+git clone https://github.com/<GITHUB_USER>/<REPO_NAME>.git
+cd <REPO_NAME>
+npm install
+cp .env.example .env     # optional
+npm run dev
+```
+
+Open <http://localhost:3000>.
 
 ## Configuration
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `GEMINI_API_KEY` | No | *(empty)* | Server-side Google Gemini API key. Leave blank to run purely on the heuristic engine. Never exposed to client bundles. |
-| `APP_URL` | No | *(empty)* | Canonical public origin (e.g. `https://luna.example.com`). Restricts `/api/*` CORS origins when set. |
-| `PORT` | No | `3000` | HTTP port bound by the Express server. |
-| `DISABLE_HMR` | No | `false` | Set to `true` to disable Vite HMR websocket usage behind strict proxies. |
+All variables are optional. Copy `.env.example` to `.env` to set them.
 
-For endpoints, payload limits, and hosting instructions, see [API Reference](docs/api.md) and [Deployment Guide](docs/deployment.md).
+| Variable | Description | Default |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | Enables Gemini-powered parsing, insights, and Q&A. Without it, local heuristics are used. | *(unset)* |
+| `APP_URL` | Public base URL where the app is hosted. Used for share links and CORS. | `http://localhost:3000` |
+| `DISABLE_HMR` | Set to `true` to disable Vite hot reload in managed preview environments. | `false` |
 
----
+> ⚠️ Never commit your `.env` file. The Gemini key is used **server-side only** and is never sent to the browser.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the Express server with Vite middleware on port 3000 |
+| `npm run lint` | Run TypeScript type checks |
+| `npm test` | Run the unit tests |
+| `npm run build` | Build the client (`dist/`) and server bundle (`dist/server.cjs`) |
+| `npm start` | Run the production server |
+| `npm run clean` | Remove build artifacts |
+
+## How it works
+
+```
+┌──────────────────────────────┐        ┌──────────────────────────┐
+│  Browser (React 19 + Vite)   │        │  Express server          │
+│                              │  /api  │                          │
+│  localStorage:               │◄──────►│  Luna endpoints          │
+│   projects, snapshots,       │        │   (Gemini + heuristics)  │
+│   audit records, insights    │        │                          │
+│                              │        │  .data/                  │
+│  ?share=<token> client view  │        │   milestone-comments.json│
+└──────────────────────────────┘        └──────────────────────────┘
+```
+
+- **Local-first:** your portfolio lives in browser `localStorage`, with no login or database.
+- **Self-contained share links:** the `?share=` token carries a sanitized snapshot, so clients on any device can view progress without access to your browser.
+- **Synced comments:** client milestone comments are saved by the server in `.data/milestone-comments.json` and cached locally, so they reach your workspace.
+
+More detail: [`docs/architecture.md`](docs/architecture.md) and [`docs/api.md`](docs/api.md).
+
+## Tech stack
+
+| Layer | Tools |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite 6, Tailwind CSS v4, Recharts, Motion, Lucide |
+| Backend | Express 4, tsx, esbuild |
+| AI (optional) | Google GenAI SDK (`@google/genai`) |
+| Testing | Vitest |
 
 ## Limitations
 
-- **Single-User Workspace**: Portfolio data lives in the browser (`localStorage`), so projects do not automatically sync across different browsers or team devices unless exported/shared.
-- **JSON-File Comment Storage**: Client milestone comments are written to `.data/milestone-comments.json` on disk. This is suitable for single-instance self-hosting, not high-concurrency multi-node clusters.
-- **No Multi-Tenant Authentication**: Designed for a single freelancer or agency operator. Anyone with access to the hosted URL or a project share link can view or post comments scoped to that project ID.
+Luna is early (v0.1). Please know what it is and isn't:
 
----
+- **Single-user.** There is no authentication or multi-user workspace.
+- **Data is per-browser.** Clearing browser storage deletes your portfolio. Back up important data.
+- **Comments are stored in a JSON file** on the server, which is fine for personal or small-team self-hosting but not for multi-tenant hosting.
+- **Share links contain a snapshot.** Updating a project does not update links you already sent; generate a new link.
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) for planned features including JSON/CSV import-export, SQLite/PostgreSQL storage adapters, and optional workspace authentication. Looking to contribute? Check [Good First Issues](docs/good-first-issues.md).
+- [ ] Export and import workspace (JSON backup)
+- [ ] Optional database backend (SQLite) for comments and projects
+- [ ] Authentication for self-hosted team use
+- [ ] Revocable and expiring share links
+- [ ] Email notifications for new client feedback
+- [ ] Custom branding for the client portal
+- [ ] CSV export of the ledger view
+- [ ] Localization (i18n)
 
----
+See [`ROADMAP.md`](ROADMAP.md) and the [open issues](https://github.com/<GITHUB_USER>/<REPO_NAME>/issues).
+Look for the `good first issue` label if you'd like to contribute.
 
 ## Contributing
 
-Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before opening a pull request.
+Contributions are welcome! Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) first.
+
+1. Fork the repo and create a branch: `git checkout -b feat/my-feature`
+2. Make your changes and add tests where it makes sense
+3. Run `npm run lint && npm test && npm run build`
+4. Commit using [Conventional Commits](https://www.conventionalcommits.org/) and open a pull request
+
+By participating, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Security
+
+Found a vulnerability? Please **do not** open a public issue. Follow the steps in [`SECURITY.md`](SECURITY.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Released under the [MIT License](LICENSE) © <YEAR> <YOUR_NAME_OR_ORG>.
+
+---
+
+<div align="center">
+
+If Luna is useful to you, consider giving it a ⭐. It helps others find the project.
+
+</div>
