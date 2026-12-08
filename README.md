@@ -12,7 +12,8 @@
 [Live Demo](<DEMO_URL>) · [Report a Bug](https://github.com/<GITHUB_USER>/<REPO_NAME>/issues/new?template=bug_report.yml) · [Request a Feature](https://github.com/<GITHUB_USER>/<REPO_NAME>/issues/new?template=feature_request.yml)
 
 <!-- Replace with a real screenshot or GIF (put files in docs/images/) -->
-<img src="docs/images/dashboard.png" alt="Luna dashboard" width="850" />
+<img src="<img width="1356" height="796" alt="image" src="https://github.com/user-attachments/assets/4cbf779a-347d-4189-acff-2ba402661d79" />
+" alt="Luna dashboard" width="850" />
 
 </div>
 
